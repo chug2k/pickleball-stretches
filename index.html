@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pickleball Back Saver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <style>
+        body { -webkit-tap-highlight-color: transparent; }
+        .timer-circle {
+            transition: stroke-dashoffset 1s linear;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans antialiased" x-data="stretchApp()">
+
+    <div class="max-w-md mx-auto min-h-screen bg-white shadow-xl flex flex-col relative overflow-hidden">
+        
+        <!-- Header -->
+        <header class="bg-green-600 text-white p-4 shadow-md z-10 flex justify-between items-center">
+            <h1 class="text-xl font-bold">Pickleball Back Saver</h1>
+            <button @click="resetRoutine()" x-show="currentStretchIndex > -1" class="text-sm bg-green-700 px-3 py-1 rounded-full text-white font-medium hover:bg-green-800 transition">Restart</button>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow flex flex-col relative overflow-y-auto">
+            
+            <!-- Home Screen -->
+            <div x-show="currentStretchIndex === -1" x-transition.opacity class="p-6 flex flex-col h-full items-center justify-center space-y-6">
+                <div class="text-center space-y-3">
+                    <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800">Save Your Back</h2>
+                    <p class="text-gray-600 text-sm">A 5-minute routine targeting the lower back, hips, and glutes—the main culprits of pickleball back pain.</p>
+                </div>
+
+                <div class="w-full bg-gray-50 rounded-xl p-4 border border-gray-100">
+                    <h3 class="font-semibold text-gray-700 mb-2">The Routine:</h3>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                        <template x-for="(stretch, index) in stretches" :key="index">
+                            <li class="flex items-center space-x-2">
+                                <span class="w-6 h-6 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-xs font-bold" x-text="index + 1"></span>
+                                <span x-text="stretch.name"></span>
+                                <span class="text-gray-400 text-xs ml-auto" x-text="stretch.duration + 's'"></span>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+
+                <button @click="startRoutine()" class="w-full bg-green-600 text-white font-bold text-lg py-4 rounded-xl shadow-lg hover:bg-green-700 transform hover:scale-[1.02] transition-all">
+                    Start Routine
+                </button>
+            </div>
+
+            <!-- Active Stretch Screen -->
+            <div x-show="currentStretchIndex > -1 && !isFinished" x-transition.opacity class="flex-grow flex flex-col p-6 absolute inset-0 bg-white z-20">
+                <div class="text-center mb-6">
+                    <p class="text-sm font-semibold text-green-600 uppercase tracking-wide mb-1" x-text="'Stretch ' + (currentStretchIndex + 1) + ' of ' + stretches.length"></p>
+                    <h2 class="text-3xl font-bold text-gray-800" x-text="currentStretch.name"></h2>
+                </div>
+
+                <div class="flex-grow flex flex-col items-center justify-center">
+                    
+                    <!-- Timer Circle -->
+                    <div class="relative w-64 h-64 mb-8">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="#E5E7EB" stroke-width="8"></circle>
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="#16A34A" stroke-width="8" stroke-linecap="round"
+                                class="timer-circle"
+                                :stroke-dasharray="2 * Math.PI * 45"
+                                :stroke-dashoffset="(2 * Math.PI * 45) * (1 - (timeLeft / currentStretch.duration))">
+                            </circle>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span class="text-5xl font-bold text-gray-800" x-text="timeLeft"></span>
+                            <span class="text-sm text-gray-500 uppercase tracking-widest mt-1">Seconds</span>
+                        </div>
+                    </div>
+
+                    <p class="text-gray-600 text-center text-lg leading-relaxed px-4" x-text="currentStretch.description"></p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mt-auto pt-6">
+                    <button @click="toggleTimer()" class="w-full py-4 rounded-xl font-bold text-lg transition-colors border-2"
+                        :class="isPaused ? 'bg-green-100 text-green-700 border-green-200' : 'bg-yellow-100 text-yellow-700 border-yellow-200'"
+                        x-text="isPaused ? 'Resume' : 'Pause'">
+                    </button>
+                    <button @click="nextStretch()" class="w-full py-4 rounded-xl font-bold text-lg bg-green-600 text-white hover:bg-green-700 transition-colors shadow-md">
+                        Skip <span x-show="currentStretchIndex < stretches.length - 1">Next</span><span x-show="currentStretchIndex === stretches.length - 1">Finish</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Finish Screen -->
+            <div x-show="isFinished" x-transition.opacity class="flex-grow flex flex-col p-6 items-center justify-center text-center absolute inset-0 bg-white z-30">
+                <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <svg class="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Great Job!</h2>
+                <p class="text-gray-600 mb-8 px-4 text-lg">Your lower back and hips will thank you on the courts tomorrow.</p>
+                
+                <button @click="resetRoutine()" class="w-full bg-green-600 text-white font-bold text-lg py-4 rounded-xl shadow-lg hover:bg-green-700 transition-all">
+                    Back to Home
+                </button>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        function stretchApp() {
+            return {
+                stretches: [
+                    { name: 'Cat-Cow', duration: 45, description: 'On hands and knees, slowly alternate between arching your back up (cat) and dipping it down (cow).' },
+                    { name: 'Kneeling Hip Flexor (Left)', duration: 30, description: 'Kneel on left knee, right foot forward. Push hips forward gently. Tight hip flexors pull on your lower back.' },
+                    { name: 'Kneeling Hip Flexor (Right)', duration: 30, description: 'Kneel on right knee, left foot forward. Push hips forward gently.' },
+                    { name: 'Figure 4 / Pigeon (Left)', duration: 45, description: 'Lie on back, cross left ankle over right knee, pull right thigh toward chest. Opens the glutes.' },
+                    { name: 'Figure 4 / Pigeon (Right)', duration: 45, description: 'Lie on back, cross right ankle over left knee, pull left thigh toward chest.' },
+                    { name: 'Seated Spinal Twist', duration: 45, description: 'Sit with legs extended. Bend right knee, cross it over left leg. Twist torso to the right. Switch halfway.' },
+                    { name: 'Child\'s Pose', duration: 60, description: 'Kneel, sit back on your heels, and reach arms forward on the floor. Relax your lower back.' }
+                ],
+                currentStretchIndex: -1,
+                timeLeft: 0,
+                timer: null,
+                isPaused: false,
+                isFinished: false,
+
+                get currentStretch() {
+                    return this.stretches[this.currentStretchIndex] || {};
+                },
+
+                startRoutine() {
+                    this.isFinished = false;
+                    this.currentStretchIndex = 0;
+                    this.startStretch();
+                },
+
+                startStretch() {
+                    this.timeLeft = this.currentStretch.duration;
+                    this.isPaused = false;
+                    this.runTimer();
+                },
+
+                runTimer() {
+                    clearInterval(this.timer);
+                    this.timer = setInterval(() => {
+                        if (!this.isPaused) {
+                            if (this.timeLeft > 0) {
+                                this.timeLeft--;
+                            } else {
+                                this.nextStretch();
+                            }
+                        }
+                    }, 1000);
+                },
+
+                toggleTimer() {
+                    this.isPaused = !this.isPaused;
+                },
+
+                nextStretch() {
+                    clearInterval(this.timer);
+                    if (this.currentStretchIndex < this.stretches.length - 1) {
+                        this.currentStretchIndex++;
+                        this.startStretch();
+                    } else {
+                        this.finishRoutine();
+                    }
+                },
+
+                finishRoutine() {
+                    this.isFinished = true;
+                    this.currentStretchIndex = -1;
+                },
+
+                resetRoutine() {
+                    clearInterval(this.timer);
+                    this.currentStretchIndex = -1;
+                    this.isFinished = false;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
