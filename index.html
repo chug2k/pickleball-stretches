@@ -43,7 +43,7 @@
                         <svg class="w-12 h-12 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
                     <h2 class="text-2xl font-bold text-gray-800 dark:text-white transition-colors duration-300">Save Your Back</h2>
-                    <p class="text-gray-600 dark:text-gray-300 text-sm transition-colors duration-300">A 5-minute routine targeting the lower back, hips, and glutes—the main culprits of pickleball back pain.</p>
+                    <p class="text-gray-600 dark:text-gray-300 text-sm transition-colors duration-300">A 5-minute routine built from r/Pickleball wisdom. Targets the real culprits of back pain: weak core, weak quads, and tight hips.</p>
                 </div>
 
                 <div class="w-full bg-gray-50 dark:bg-gray-700 rounded-xl p-4 border border-gray-100 dark:border-gray-600 transition-colors duration-300">
@@ -126,13 +126,15 @@
             return {
                 isDarkMode: false,
                 stretches: [
-                    { name: 'Cat-Cow', duration: 45, description: 'On hands and knees, slowly alternate between arching your back up (cat) and dipping it down (cow).' },
-                    { name: 'Kneeling Hip Flexor (Left)', duration: 30, description: 'Kneel on left knee, right foot forward. Push hips forward gently. Tight hip flexors pull on your lower back.' },
-                    { name: 'Kneeling Hip Flexor (Right)', duration: 30, description: 'Kneel on right knee, left foot forward. Push hips forward gently.' },
-                    { name: 'Figure 4 / Pigeon (Left)', duration: 45, description: 'Lie on back, cross left ankle over right knee, pull right thigh toward chest. Opens the glutes.' },
-                    { name: 'Figure 4 / Pigeon (Right)', duration: 45, description: 'Lie on back, cross right ankle over left knee, pull left thigh toward chest.' },
-                    { name: 'Seated Spinal Twist', duration: 45, description: 'Sit with legs extended. Bend right knee, cross it over left leg. Twist torso to the right. Switch halfway.' },
-                    { name: 'Child\'s Pose', duration: 60, description: 'Kneel, sit back on your heels, and reach arms forward on the floor. Relax your lower back.' }
+                    { name: 'Wall Sit (Quad Strength)', duration: 45, description: 'Reddit consensus: Weak quads force your back to overcompensate. Strengthen your legs to take the load.' },
+                    { name: 'Forearm Plank (Core Strength)', duration: 45, description: 'A weak core forces your lower back to do all the rotational work on drives. Brace and hold.' },
+                    { name: 'Kneeling Hip Flexor (Left)', duration: 30, description: 'Tight hip flexors act like a bowstring pulling your pelvis forward, crushing the lower back.' },
+                    { name: 'Kneeling Hip Flexor (Right)', duration: 30, description: 'Switch to the right knee. Keep your chest tall and push hips forward gently.' },
+                    { name: 'Lying Hamstring Stretch (Left)', duration: 30, description: 'Tight hamstrings restrict pelvic mobility, forcing the back to bend during low dinks. Pull leg straight up.' },
+                    { name: 'Lying Hamstring Stretch (Right)', duration: 30, description: 'Switch legs. Keep your lower back flat against the floor.' },
+                    { name: 'Figure 4 Glute Stretch (Left)', duration: 30, description: 'Opens the glutes and piriformis, which lock up during lateral shuffling on the court.' },
+                    { name: 'Figure 4 Glute Stretch (Right)', duration: 30, description: 'Switch legs. Cross right ankle over left knee, pull left thigh toward chest.' },
+                    { name: 'Child\'s Pose', duration: 30, description: 'Decompress. Restores length to the lumbar spine after 4.5 minutes of work.' }
                 ],
                 currentStretchIndex: -1,
                 timeLeft: 0,
