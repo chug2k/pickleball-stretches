@@ -140,6 +140,7 @@
                 isPaused: false,
                 isFinished: false,
                 audioCtx: null,
+                wakeLock: null,
 
                 init() {
                     // Check local storage for dark mode preference
@@ -162,6 +163,7 @@
 
                 startRoutine() {
                     this.initAudio(); // Initialize audio context on first user interaction
+                    this.requestWakeLock();
                     this.isFinished = false;
                     this.currentStretchIndex = 0;
                     this.startStretch();
@@ -209,12 +211,14 @@
                 finishRoutine() {
                     this.isFinished = true;
                     this.currentStretchIndex = -1;
+                    this.releaseWakeLock();
                 },
 
                 resetRoutine() {
                     clearInterval(this.timer);
                     this.currentStretchIndex = -1;
                     this.isFinished = false;
+                    this.releaseWakeLock();
                 },
 
                 initAudio() {
@@ -223,6 +227,26 @@
                     }
                     if (this.audioCtx.state === 'suspended') {
                         this.audioCtx.resume();
+                    }
+                },
+
+                async requestWakeLock() {
+                    if ('wakeLock' in navigator) {
+                        try {
+                            this.wakeLock = await navigator.wakeLock.request('screen');
+                            this.wakeLock.addEventListener('release', () => {
+                                console.log('Screen Wake Lock released');
+                            });
+                        } catch (err) {
+                            console.error(`Wake Lock error: ${err.name}, ${err.message}`);
+                        }
+                    }
+                },
+
+                releaseWakeLock() {
+                    if (this.wakeLock !== null) {
+                        this.wakeLock.release().catch(() => {});
+                        this.wakeLock = null;
                     }
                 },
 
