@@ -43,11 +43,19 @@
                         <svg class="w-12 h-12 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
                     <h2 class="text-2xl font-bold text-gray-800 dark:text-white transition-colors duration-300">Save Your Back</h2>
-                    <p class="text-gray-600 dark:text-gray-300 text-sm transition-colors duration-300">A 5-minute routine built from r/Pickleball wisdom. Targets the real culprits of back pain: weak core, weak quads, and tight hips.</p>
+                    <p class="text-gray-600 dark:text-gray-300 text-sm transition-colors duration-300">Select your routine below to prepare, endure, or recover from the brutal reality of Pickleball.</p>
+                </div>
+
+                <div class="w-full space-y-3">
+                    <select x-model.number="selectedRoutineIndex" class="w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl p-3 text-gray-800 dark:text-white transition-colors duration-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 font-semibold cursor-pointer">
+                        <template x-for="(routine, index) in routines" :key="index">
+                            <option :value="index" x-text="routine.name"></option>
+                        </template>
+                    </select>
                 </div>
 
                 <div class="w-full bg-gray-50 dark:bg-gray-700 rounded-xl p-4 border border-gray-100 dark:border-gray-600 transition-colors duration-300">
-                    <h3 class="font-semibold text-gray-700 dark:text-gray-200 mb-2 transition-colors duration-300">The Routine:</h3>
+                    <p class="text-sm text-green-600 dark:text-green-400 font-medium mb-3 transition-colors duration-300" x-text="routines[selectedRoutineIndex].description"></p>
                     <ul class="text-sm text-gray-600 dark:text-gray-300 space-y-2 transition-colors duration-300">
                         <template x-for="(stretch, index) in stretches" :key="index">
                             <li class="flex items-center space-x-2">
@@ -125,17 +133,50 @@
         function stretchApp() {
             return {
                 isDarkMode: false,
-                stretches: [
-                    { name: 'Wall Sit (Quad Strength)', duration: 45, description: 'Reddit consensus: Weak quads force your back to overcompensate. Strengthen your legs to take the load.' },
-                    { name: 'Forearm Plank (Core Strength)', duration: 45, description: 'A weak core forces your lower back to do all the rotational work on drives. Brace and hold.' },
-                    { name: 'Kneeling Hip Flexor (Left)', duration: 30, description: 'Tight hip flexors act like a bowstring pulling your pelvis forward, crushing the lower back.' },
-                    { name: 'Kneeling Hip Flexor (Right)', duration: 30, description: 'Switch to the right knee. Keep your chest tall and push hips forward gently.' },
-                    { name: 'Lying Hamstring Stretch (Left)', duration: 30, description: 'Tight hamstrings restrict pelvic mobility, forcing the back to bend during low dinks. Pull leg straight up.' },
-                    { name: 'Lying Hamstring Stretch (Right)', duration: 30, description: 'Switch legs. Keep your lower back flat against the floor.' },
-                    { name: 'Figure 4 Glute Stretch (Left)', duration: 30, description: 'Opens the glutes and piriformis, which lock up during lateral shuffling on the court.' },
-                    { name: 'Figure 4 Glute Stretch (Right)', duration: 30, description: 'Switch legs. Cross right ankle over left knee, pull left thigh toward chest.' },
-                    { name: 'Child\'s Pose', duration: 30, description: 'Decompress. Restores length to the lumbar spine after 4.5 minutes of work.' }
+                routines: [
+                    {
+                        name: 'The Structural Potato (Recovery)',
+                        description: 'Fix the root cause: weak core, weak quads, and tight hips.',
+                        stretches: [
+                            { name: 'Wall Sit (Quad Strength)', duration: 45, description: 'Reddit consensus: Weak quads force your back to overcompensate. Strengthen your legs to take the load.' },
+                            { name: 'Forearm Plank (Core Strength)', duration: 45, description: 'A weak core forces your lower back to do all the rotational work on drives. Brace and hold.' },
+                            { name: 'Kneeling Hip Flexor (Left)', duration: 30, description: 'Tight hip flexors act like a bowstring pulling your pelvis forward, crushing the lower back.' },
+                            { name: 'Kneeling Hip Flexor (Right)', duration: 30, description: 'Switch to the right knee. Keep your chest tall and push hips forward gently.' },
+                            { name: 'Lying Hamstring Stretch (Left)', duration: 30, description: 'Tight hamstrings restrict pelvic mobility, forcing the back to bend during low dinks. Pull leg straight up.' },
+                            { name: 'Lying Hamstring Stretch (Right)', duration: 30, description: 'Switch legs. Keep your lower back flat against the floor.' },
+                            { name: 'Figure 4 Glute Stretch (Left)', duration: 30, description: 'Opens the glutes and piriformis, which lock up during lateral shuffling on the court.' },
+                            { name: 'Figure 4 Glute Stretch (Right)', duration: 30, description: 'Switch legs. Cross right ankle over left knee, pull left thigh toward chest.' },
+                            { name: 'Child\'s Pose', duration: 30, description: 'Decompress. Restores length to the lumbar spine after 4.5 minutes of work.' }
+                        ]
+                    },
+                    {
+                        name: 'The Gentle Potato (Pain Relief)',
+                        description: 'Immediate relief for when the back is already screaming.',
+                        stretches: [
+                            { name: 'Cat-Cow', duration: 45, description: 'On hands and knees, slowly alternate between arching your back up (cat) and dipping it down (cow).' },
+                            { name: 'Knees to Chest', duration: 60, description: 'Lie on your back, gently pull both knees to your chest. Rock side to side slightly.' },
+                            { name: 'Seated Spinal Twist (Left)', duration: 45, description: 'Sit up, cross left leg over right. Twist gently to the left to restore rotational mobility.' },
+                            { name: 'Seated Spinal Twist (Right)', duration: 45, description: 'Switch sides. Twist gently to the right.' },
+                            { name: 'Child\'s Pose', duration: 60, description: 'Kneel, sit back on heels, reach arms forward. Let the lower back completely relax.' }
+                        ]
+                    },
+                    {
+                        name: 'The Dynamic Potato (Pre-Game)',
+                        description: 'Warm up the joints before you step onto the court.',
+                        stretches: [
+                            { name: 'Torso Twists', duration: 30, description: 'Stand tall, twist your torso left and right, letting your arms swing freely. Wake up the spine.' },
+                            { name: 'High Knees', duration: 30, description: 'Jog in place bringing knees up to hip height. Get the blood flowing.' },
+                            { name: 'Leg Swings (Left)', duration: 30, description: 'Hold a fence. Swing left leg forward and back to open the hip.' },
+                            { name: 'Leg Swings (Right)', duration: 30, description: 'Hold a fence. Swing right leg forward and back.' },
+                            { name: 'Lateral Lunges', duration: 45, description: 'Side to side lunges. Prep the groin and hips for dink shuffling.' },
+                            { name: 'Arm Circles', duration: 30, description: 'Small circles forward, growing larger. Then reverse. Prep the shoulders.' }
+                        ]
+                    }
                 ],
+                selectedRoutineIndex: 0,
+                get stretches() {
+                    return this.routines[this.selectedRoutineIndex].stretches;
+                },
                 currentStretchIndex: -1,
                 timeLeft: 0,
                 timer: null,
